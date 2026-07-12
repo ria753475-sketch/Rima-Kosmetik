@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rima Cosmetics - Ala Shopee</title>
+    <style>
+        :root {
+            --shopee-orange: #EE4D2D; /* Oranye khas Shopee */
+            --pink-shopee: #F27B88;   /* Pink kosmetik estetik */
+            --bg-abu: #F5F5F5;
+            --teks-gelap: #333333;
+            --putih: #ffffff;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, Helvetica Neue, Helvetica, Roboto, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-abu);
+            color: var(--teks-gelap);
+        }
+
+        /* --- SPLASH SCREEN --- */
+        #splash-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.4s ease, visibility 0.4s;
+        }
+        #splash-screen.hidden { opacity: 0; visibility: hidden; }
+        .logo-splash { font-size: 3.5rem; font-weight: bold; color: var(--pink-shopee); font-family: 'Georgia', serif; }
+
+        /* --- HEADER FIXED --- */
+        header {
+            background: linear-gradient(180deg, var(--pink-shopee) 0%, #E25F6E 100%);
+            padding: 12px 5%;
+            position: sticky;
+            top: 0; z-index: 500;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .header-container { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+        .logo-toko { font-size: 1.8rem; font-weight: bold; color: white; text-decoration: none; font-family: 'Georgia', serif; }
+        
+        .search-box { flex-grow: 1; max-width: 600px; position: relative; }
+        .search-box input {
+            width: 100%; padding: 10px 40px 10px 15px;
+            border: none; border-radius: 4px; outline: none; font-size: 0.9rem;
+        }
+        .search-box button {
+            position: absolute; right: 2px; top: 2px; bottom: 2px;
+            background-color: var(--pink-shopee); border: none; color: white;
+            padding: 0 15px; border-radius: 2px; cursor: pointer;
+        }
+
+        .cart-icon-btn { background: none; border: none; font-size: 1.8rem; cursor: pointer; position: relative; color: white; }
+        .cart-badge {
+            position: absolute; top: -5px; right: -8px;
+            background-color: var(--shopee-orange); color: white;
+            font-size: 0.7rem; padding: 2px 7px; border-radius: 10px; font-weight: bold;
+            border: 2px solid var(--pink-shopee);
+        }
+
+        /* --- MAIN LAYOUT --- */
+        main { padding: 20px 5%; max-width: 1200px; margin: 0 auto; }
+
+        /* Banner Promosi */
+        .banner-shopee { background: white; padding: 20px; border-radius: 4px; margin-bottom: 20px; box-shadow: var(--shadow); }
+
+        /* GRID PRODUK UTAMA */
+        .grid-produk { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; }
+        .card-produk {
+            background: white; border-radius: 4px; overflow: hidden; box-shadow: var(--shadow);
+            display: flex; flex-direction: column; justify-content: space-between;
+            transition: transform 0.2s; cursor: pointer;
+        }
+        .card-produk:hover { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
+        .img-area { height: 160px; background-color: #FAFAFA; display: flex; justify-content: center; align-items: center; font-size: 4rem; }
+        .info-area { padding: 10px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .nama-produk { font-size: 0.9rem; color: #333; line-height: 1.3; height: 2.6rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .rating-bintang { font-size: 0.75rem; color: #ffbc00; margin: 8px 0 4px 0; }
+        .harga-produk { color: var(--shopee-orange); font-weight: bold; font-size: 1.1rem; }
+        .area-action-buttons { padding: 8px; border-top: 1px solid #F5F5F5; display: flex; gap: 5px; }
+        
+        /* Tombol di Grid */
+        .btn-add-cart-grid { background-color: #FFEEEC; color: var(--shopee-orange); border: 1px solid var(--shopee-orange); padding: 8px; border-radius: 3px; font-size: 0.8rem; font-weight: 500; cursor: pointer; flex: 1; }
+        .btn-buy-grid { background-color: var(--shopee-orange); color: white; border: none; padding: 8px; border-radius: 3px; font-size: 0.8rem; font-weight: 500; cursor: pointer; flex: 1.2; }
+
+        /* --- POPUP / HALAMAN DETAIL PRODUK (MEMBERIKAN VIBE SHOPEE) --- */
+        .overlay-detail {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5); z-index: 600;
+            display: none; justify-content: center; align-items: center;
+            overflow-y: auto; padding: 20px 10px;
+        }
+        .overlay-detail.active { display: flex; }
+        .container-detail {
+            background-color: white; width: 100%; max-width: 800px; border-radius: 4px;
+            overflow: hidden; box-shadow: 0 5px 25px rgba(0,0,0,0.2); position: relative;
+        }
+        .btn-tutup-detail { position: absolute; top: 15px; right: 20px; font-size: 2rem; border: none; background: none; cursor: pointer; color: #999; }
+        .layout-detail-split { display: grid; grid-template-columns: 1fr 1.2fr; gap: 25px; padding: 25px; }
+        .detail-img-box { background-color: #FAFAFA; height: 320px; display: flex; justify-content: center; align-items: center; font-size: 8rem; border: 1px solid #EEE; border-radius: 4px; }
+        .detail-info-box { display: flex; flex-direction: column; justify-content: space-between; }
+        .detail-nama { font-size: 1.4rem; font-weight: 500; margin-bottom: 10px; color: #222; }
+        .detail-harga { font-size: 1.8rem; font-weight: bold; color: var(--shopee-orange); background-color: #FAFAFA; padding: 15px; border-radius: 4px; margin-bottom: 15px; }
+        .detail-deskripsi { font-size: 0.9rem; color: #666; line-height: 1.5; margin-bottom: 20px; border-top: 1px solid #EEE; padding-top: 15px; }
+        .detail-actions { display: flex; gap: 12px; }
+        
+        /* Tombol di Detail ala Shopee */
+        .btn-detail-cart { background-color: #FFEEEC; color: var(--shopee-orange); border: 1px solid var(--shopee-orange); padding: 12px 20px; border-radius: 2px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .btn-detail-buy { background-color: var(--shopee-orange); color: white; border: none; padding: 12px 30px; border-radius: 2px; font-weight: 500; cursor: pointer; flex-grow: 1; font-size: 1rem; }
+
+        /* --- SIDEBAR KERANJANG COCOK UNTUK LIHAT DAFTAR --- */
+        #sidebar-keranjang {
+            position: fixed; top: 0; right: -420px; width: 400px; height: 100%;
+            background-color: white; box-shadow: -5px 0 20px rgba(0,0,0,0.1);
+            z-index: 700; transition: right 0.3s ease; display: flex; flex-direction: column;
+        }
+        #sidebar-keranjang.open { right: 0; }
+        .cart-header { padding: 20px; background-color: #FAFAFA; border-bottom: 1px solid #EEE; display: flex; justify-content: space-between; align-items: center; }
+        .cart-body { flex-grow: 1; padding: 20px; overflow-y: auto; }
+        .cart-item { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #F5F5F5; }
+        .cart-qty-btn { width: 24px; height: 24px; background: #FFF; border: 1px solid #DDD; cursor: pointer; }
+        .cart-footer { padding: 20px; border-top: 1px solid #EEE; background: #FAFAFA; }
+
+        /* --- HALAMAN CHECKOUT LENGKAP --- */
+        #halaman-checkout {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #F5F5F5; z-index: 800; display: none; overflow-y: auto; padding: 20px 5%;
+        }
+        #halaman-checkout.open { display: block; }
+        .checkout-box { max-width: 650px; margin: 0 auto; background: white; border-radius: 4px; padding: 25px; box-shadow: var(--shadow); }
+        .input-box { width: 100%; padding: 12px; border: 1px solid #DDD; border-radius: 4px; margin-bottom: 12px; outline: none; }
+        .billing-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.95rem; }
+
+        /* Toast Notifikasi Kecil Sukses Masuk Keranjang */
+        #toast-notif {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.75); color: white; padding: 12px 25px;
+            border-radius: 25px; font-size: 0.9rem; z-index: 2000; display: none;
+        }
+
+        @media (max-width: 768px) {
+            .layout-detail-split { grid-template-columns: 1fr; }
+            .detail-img-box { height: 200px; font-size: 5rem; }
+            #sidebar-keranjang { width: 100%; right: -100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOAST NOTIFIKASI KALEM -->
+    <div id="toast-notif">🛒 Dimasukkan ke Keranjang</div>
+
+    <!-- SPLASH SCREEN -->
+    <div id="splash-screen">
+        <div class="logo-splash">Rima</div>
+        <p style="color: #888; font-size: 0.8rem; margin-top: 10px;">Loading Shopee-Vibe Cosmetics Store...</p>
+    </div>
+
+    <!-- NAVBAR HEADER -->
+    <header>
+        <div class="header-container">
+            <a href="#" class="logo-toko" onclick="location.reload()">Rima Cosmetics</a>
+            
+            <div class="search-box">
+                <input type="text" id="kolom-cari" placeholder="Cari kosmetik kesukaanmu di sini..." oninput="filterToko()">
+                <button>🔍</button>
+            </div>
+
+            <!-- Keranjang Belanja Atas -->
+            <button class="cart-icon-btn" onclick="toggleSidebarCart(true)">
+                🛒 <span class="cart-badge" id="angka-badge">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main>
+        <div class="banner-shopee">
+            <h2 style="color: var(--pink-shopee); font-family: serif; margin-bottom: 4px;">Diskon Ekstra 10% Spesial Bulan Ini! ⚡</h2>
+            <p style="color: #666; font-size: 0.85rem;">Klik pada produk untuk membaca ulasan, kandungan obat kecantikan, dan deskripsi detailnya.</p>
+        </div>
+
+        <div class="grid-produk" id="tempat-produk"></div>
+    </main>
+
+    <!-- POPUP / HALAMAN DETAIL PENJELASAN PRODUK (MUNCUL PAS DIKLIK) -->
+    <div class="overlay-detail" id="layar-detail" onclick="tutupDetailLayar(event)">
+        <div class="container-detail" onclick="event.stopPropagation()">
+            <button class="btn-tutup-detail" onclick="tutupDetailLayarEkspres()">×</button>
+            
+            <div class="layout-detail-split">
+                <div class="detail-img-box" id="d-gambar">💄</div>
+                <div class="detail-info-box">
+                    <div>
+                        <h2 class="detail-nama" id="d-nama">Nama Produk Kosmetik</h2>
+                        <div class="rating-bintang" id="d-rating" style="font-size: 0.9rem;">★ 4.8</div>
+                        <div class="detail-harga" id="d-harga">Rp 0</div>
+                        <p style="font-size: 0.85rem; color:#444; font-weight:bold; margin-bottom:5px;">Deskripsi & Khasiat Produk:</p>
+                        <div class="detail-deskripsi" id="d-deskripsi">Ini rincian penjelasan detail produk kosmetik...</div>
+                    </div>
+                    
+                    <!-- 2 Tombol Utama di Halaman Detail -->
+                    <div class="detail-actions">
+                        <button class="btn-detail-cart" id="d-btn-keranjang">
+                            <span>🛒</span> Masukkan Keranjang
+                        </button>
+                        <button class="btn-detail-buy" id="d-btn-beli">Beli Sekarang</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR DAFTAR KERANJANG -->
+    <div id="sidebar-keranjang">
+        <div class="cart-header">
+            <h3>Keranjang Saya</h3>
+            <button style="border:none; background:none; font-size:1.5rem; cursor:pointer;" onclick="toggleSidebarCart(false)">×</button>
+        </div>
+        <div class="cart-body" id="wadah-list-keranjang"></div>
+        <div class="cart-footer">
+            <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:1.1rem; margin-bottom:15px;">
+                <span>Subtotal:</span>
+                <span id="text-total-keranjang" style="color: var(--shopee-orange);">Rp 0</span>
+            </div>
+            <button style="width:100%; background-color:var(--shopee-orange); color:white; border:none; padding:12px; font-weight:bold; border-radius:2px; cursor:pointer;" onclick="pindahKeCheckout('keranjang')">Checkout Sekarang</button>
+        </div>
+    </div>
+
+    <!-- HALAMAN TRANSAKSI / KASIR -->
+    <div id="halaman-checkout">
+        <div class="checkout-box">
+            <h3 style="color: var(--shopee-orange); border-bottom:2px solid #F5F5F5; padding-bottom:10px; margin-bottom:15px;">Checkout / Ringkasan Pembayaran</h3>
+            
+            <p style="font-weight:bold; margin-bottom:6px; font-size:0.9rem;">📍 Informasi Pengiriman Alamat Paket</p>
+            <input type="text" id="c-nama" class="input-box" placeholder="Nama Lengkap Kamu">
+            <input type="text" id="c-hp" class="input-box" placeholder="Nomor WA / HP Aktif">
+            <textarea id="c-alamat" class="input-box" style="height:60px; resize:none;" placeholder="Alamat rumah lengkap (Jalan, RT/RW, No. Rumah, Kecamatan, Kota)"></textarea>
+
+            <p style="font-weight:bold; margin:12px 0 6px 0; font-size:0.9rem;">🎟️ Voucher Diskon Shopee-Rima</p>
+            <select id="c-voucher" class="input-box" onchange="hitungFinalNota()" style="cursor:pointer;">
+                <option value="KOSONG">Tidak pakai voucher</option>
+                <option value="BEAUTYGLOW">BEAUTYGLOW (Potongan Rp 20.000)</option>
+                <option value="RIMAGRATIS">RIMAGRATIS (Diskon Potongan 10%)</option>
+            </select>
+
+            <p style="font-weight:bold; margin:12px 0 6px 0; font-size:0.9rem;">💳 Pilih Opsi Pembayaran</p>
+            <select id="c-metode" class="input-box" style="cursor:pointer;">
+                <option value="COD (Bayar Tunai di Tempat)">COD (Bayar di Tempat Saat Kurir Datang)</option>
+                <option value="ShopeePay / OVO / GoPay">E-Wallet (ShopeePay, OVO, GoPay)</option>
+                <option value="Transfer Mandiri / BCA Virtual Account">Virtual Account Bank (BCA, Mandiri, BNI)</option>
+            </select>
+
+            <div style="background-color:#FFF9F3; border: 1px solid #FFE7D0; padding:15px; border-radius:4px; margin-top:15px;">
+                <div class="billing-row"><span>Harga Belanja Produk:</span><span id="n-sub">Rp 0</span></div>
+                <div class="billing-row"><span>Ongkir Kilat J&T:</span><span>Rp 15.000</span></div>
+                <div class="billing-row" style="color:red;"><span>Potongan Voucher:</span><span id="n-dis">-Rp 0</span></div>
+                <div class="billing-row" style="font-weight:bold; font-size:1.1rem; border-top:1px dashed #DDD; padding-top:10px; margin-top:10px;">
+                    <span>Total Pembayaran Akhir:</span><span id="n-grand" style="color:var(--shopee-orange);">Rp 0</span>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button style="padding:12px 20px; background:#DDD; border:none; border-radius:2px; cursor:pointer; font-weight:bold;" onclick="tutupHalamanCheckout()">Batal</button>
+                <button style="flex-grow:1; padding:12px; background:var(--shopee-orange); color:white; border:none; border-radius:2px; cursor:pointer; font-weight:bold;" onclick="kirimPesananFinal()">Buat Pesanan Sekarang</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- JAVASCRIPT SYSTEM KOSMETIK -->
+    <script>
+        // Data Produk Kosmetik beserta deskripsi detail ala Shopee
+        const dataKosmetik = [
+            { id: 1, name: "Velvet Lip Cream Matte (Longlasting 12H)", price: 85000, icon: "💄", rating: 4.8, rvs: "1.2rb", desc: "Lip cream formula super ringan dengan hasil akhir velvet matte menawan. Mengandung Jojoba Oil dan Vitamin E untuk menjaga kelembapan bibir seharian penuh tanpa pecah-pecah. Transferproof dan tahan lama hingga 12 jam." },
+            { id: 2, name: "Brightening Glowing Vit-C Serum 20ml", price: 125000, icon: "💧", rating: 4.9, rvs: "840", desc: "Serum konsentrat Vitamin C murni berkinerja tinggi untuk menyamarkan flek hitam, mencerahkan kulit kusam, dan meratakan warna kulit wajah dalam 7 hari pemakaian rutin. Cepat meresap dan tidak lengket." },
+            { id: 3, name: "Perfect Glow Cushion Foundation SPF 35", price: 160000, icon: "🧴", rating: 4.7, rvs: "2.1rb", desc: "Cushion dengan daya tutup (coverage) medium-to-full yang memberikan efek wajah glowing natural sehat ala Korea. Dilengkapi SPF 35 PA+++ untuk memproteksi wajah dari paparan buruk sinar ultraviolet matahari." },
+            { id: 4, name: "Pure Rose Water Hydrating Toner", price: 65000, icon: "🌹", rating: 4.6, rvs: "419", desc: "Toner penyegar dari sari bunga mawar murni tanpa kandungan alkohol. Berfungsi mengembalikan pH seimbang kulit setelah cuci muka, meredakan kemerahan pada jerawat, serta memberikan hidrasi ekstra sebelum makeup." },
+            { id: 5, name: "Waterproof Slim Definer Eyebrow Pencil", price: 55000, icon: "✏️", rating: 4.8, rvs: "930", desc: "Pensil alis mekanik presisi dengan ujung super tipis 0.5mm untuk menggambar serat alis alami dengan mudah. Formula antipudar, tahan air, kotoran, keringat, dan tahan sepanjang hari." },
+            { id: 6, name: "Hydrating Moisturizer Water Gel Avocado", price: 110000, icon: "🥑", rating: 4.9, rvs: "1.4rb", desc: "Pelembap bertekstur gel air transparan yang meleleh saat menyentuh kulit wajah. Diperkaya ekstrak alpukat murni untuk memperkuat lapisan kulit rusak (skin barrier) serta mengunci kelembapan hingga 48 jam." }
+        ];
+
+        let keranjang = [];
+        let itemSiapCheckout = [];
+        const ongkirJNT = 15000;
+
+        // Tampilkan Produk di Awal
+        function muatBarangToko(produkArr = dataKosmetik) {
+            const wadah = document.getElementById('tempat-produk');
+            wadah.innerHTML = '';
+
+            if (produkArr.length === 0) {
+                wadah.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:#999; padding:40px 0;">Produk kosmetik tidak ditemukan... 🔍</p>`;
+                return;
+            }
+
+            produkArr.forEach(p => {
+                wadah.innerHTML += `
+                    <div class="card-produk" onclick="bukaDetailProduk(${p.id})">
+                        <div class="img-area">${p.icon}</div>
+                        <div class="info-area">
+                            <div>
+                                <div class="nama-produk">${p.name}</div>
+                                <div class="rating-bintang">★ ${p.rating} (${p.rvs})</div>
+                            </div>
+                            <div class="harga-produk">Rp ${p.price.toLocaleString('id-ID')}</div>
+                        </div>
+                        <div class="area-action-buttons" onclick="event.stopPropagation()">
+                            <button class="btn-add-cart-grid" onclick="masukKeranjangKalem(${p.id})">+ 🛒</button>
+                            <button class="btn-buy-grid" onclick="langsungBeliTanpaKeranjang(${p.id})">Beli</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Live Search Filter
+        function filterToko() {
+            const keyword = document.getElementById('kolom-cari').value.toLowerCase();
+            const tersaring = dataKosmetik.filter(p => p.name.toLowerCase().includes(keyword));
+            muatBarangToko(tersaring);
+        }
+
+        // 1. MASUKKAN KERANJANG KALEM (Sesuai Permintaan: Biarin di keranjang, jangan buka apa-apa!)
+        function masukKeranjangKalem(id) {
+            const barang = dataKosmetik.find(p => p.id === id);
+            const ada = keranjang.find(item => item.id === id);
+
+            if (ada) {
+                ada.qty++;
+            } else {
+                keranjang.push({ ...barang, qty: 1 });
+            }
+            
+            updateAngkaBadgeDanUI();
+
+            // Munculkan notifikasi pop-up kecil selama 1.2 detik lalu hilang sendiri
+            const toast = document.getElementById('toast-notif');
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 1200);
+        }
+
+        // 2. KLIK PRODUK MASUK HALAMAN PENJELASAN PRODUK
+        function bukaDetailProduk(id) {
+            const p = dataKosmetik.find(prod => prod.id === id);
+            
+            document.getElementById('d-gambar').innerText = p.icon;
+            document.getElementById('d-nama').innerText = p.name;
+            document.getElementById('d-rating').innerText = `★ ${p.rating} (${p.rvs} Ulasan Terpercaya)`;
+            document.getElementById('d-harga').innerText = `Rp ${p.price.toLocaleString('id-ID')}`;
+            document.getElementById('d-deskripsi').innerText = p.desc;
+
+            // Pasang fungsi pada tombol di dalam halaman detail
+            document.getElementById('d-btn-keranjang').onclick = function() {
+                masukKeranjangKalem(p.id);
+                tutupDetailLayarEkspres();
+            };
+            document.getElementById('d-btn-beli').onclick = function() {
+                tutupDetailLayarEkspres();
+                langsungBeliTanpaKeranjang(p.id);
+            };
+
+            document.getElementById('layar-detail').classList.add('active');
+        }
+
+        // Update Atribut Keranjang Angka Atas
+        function updateAngkaBadgeDanUI() {
+            const totalQty = keranjang.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('angka-badge').innerText = totalQty;
+
+            const wadahList = document.getElementById('wadah-list-keranjang');
+            wadahList.innerHTML = '';
+            let totalBiayaKotor = 0;
+
+            if (keranjang.length === 0) {
+                wadahList.innerHTML = '<p style="text-align:center; color:#bbb; padding:30px 0;">Belum ada kosmetik di tasmu, Sis.</p>';
+                document.getElementById('text-total-keranjang').innerText = "Rp 0";
+                return;
+            }
+
+            keranjang.forEach(item => {
+                const subHarga = item.price * item.qty;
+                totalBiayaKotor += subHarga;
+                wadahList.innerHTML += `
+                    <div class="cart-item">
+                        <div style="font-size:1.8rem;">${item.icon}</div>
+                        <div style="flex-grow:1;">
+                            <div style="font-size:0.85rem; font-weight:500; height:1.2rem; overflow:hidden;">${item.name}</div>
+                            <div style="color:var(--shopee-orange); font-size:0.85rem; font-weight:bold;">Rp ${item.price.toLocaleString('id-ID')}</div>
+                            <div style="margin-top:4px;">
+                                <button class="cart-qty-btn" onclick="ubahJumlahQtyItem(${item.id}, -1)">-</button>
+                                <span style="margin:0 6px; font-size:0.9rem;">${item.qty}</span>
+                                <button class="cart-qty-btn" onclick="ubahJumlahQtyItem(${item.id}, 1)">+</button>
+                            </div>
+                        </div>
+                        <div style="font-size:0.85rem; font-weight:bold;">Rp ${subHarga.toLocaleString('id-ID')}</div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('text-total-keranjang').innerText = `Rp ${totalBiayaKotor.toLocaleString('id-ID')}`;
+        }
+
+        function ubahJumlahQtyItem(id, hitung) {
+            const item = keranjang.find(i => i.id === id);
+            if(item) {
+                item.qty += hitung;
+                if(item.qty <= 0) {
+                    keranjang = keranjang.filter(i => i.id !== id);
+                }
+                updateAngkaBadgeDanUI();
+            }
+        }
+
+        // Langsung Beli dari Grid / Detail
+        function langsungBeliTanpaKeranjang(id) {
+            const barang = dataKosmetik.find(p => p.id === id);
+            itemSiapCheckout = [{ ...barang, qty: 1 }];
+            bukaHalamanKasirNota();
+        }
+
+        function pindahKeCheckout(sumber) {
+            if(sumber === 'keranjang') {
+                if(keranjang.length === 0) { alert('Keranjangmu masih kosong, Sis!'); return; }
+                itemSiapCheckout = [...keranjang];
+                toggleSidebarCart(false);
+            }
+            bukaHalamanKasirNota();
+        }
+
+        function bukaHalamanKasirNota() {
+            hitungFinalNota();
+            document.getElementById('halaman-checkout').classList.add('open');
+        }
+
+        function hitungFinalNota() {
+            let totalBarang = itemSiapCheckout.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            let kuponDiskon = 0;
+            const valueVoucher = document.getElementById('c-voucher').value;
+
+            if (valueVoucher === "BEAUTYGLOW") {
+                kuponDiskon = 20000;
+            } else if (valueVoucher === "RIMAGRATIS") {
+                kuponDiskon = totalBarang * 0.1;
+            }
+
+            if(kuponDiskon > totalBarang) kuponDiskon = totalBarang;
+            let totalBayarNet = totalBarang + ongkirJNT - kuponDiskon;
+
+            document.getElementById('n-sub').innerText = `Rp ${totalBarang.toLocaleString('id-ID')}`;
+            document.getElementById('n-dis').innerText = `-Rp ${kuponDiskon.toLocaleString('id-ID')}`;
+            document.getElementById('n-grand').innerText = `Rp ${totalBayarNet.toLocaleString('id-ID')}`;
+        }
+
+        // Kirim Order Akhir
+        function kirimPesananFinal() {
+            const nama = document.getElementById('c-nama').value.trim();
+            const hp = document.getElementById('c-hp').value.trim();
+            const alamat = document.getElementById('c-alamat').value.trim();
+            const metode = document.getElementById('c-metode').value;
+
+            if(!nama || !hp || !alamat) {
+                alert('Tolong lengkapi nama, nomor HP, dan alamat pengiriman dulu ya, Sis! 💋');
+                return;
+            }
+
+            alert(`🎉 PESANAN BERHASIL!\n\nTerima kasih Sis ${nama}, pesananmu akan segera dikirim menggunakan kurir J&T ke:\n${alamat}\n\nPembayaran via: ${metode}`);
+            
+            // Reset Toko Kembali Kosong
+            keranjang = [];
+            itemSiapCheckout = [];
+            updateAngkaBadgeDanUI();
+            
+            document.getElementById('c-nama').value = '';
+            document.getElementById('c-hp').value = '';
+            document.getElementById('c-alamat').value = '';
+            document.getElementById('c-voucher').value = 'KOSONG';
+            
+            tutupHalamanCheckout();
+        }
+
+        // Buka Tutup Elemen UI Pendukung
+        function toggleSidebarCart(buka) {
+            const bar = document.getElementById('sidebar-keranjang');
+            if (buka) bar.classList.add('open');
+            else bar.classList.remove('open');
+        }
+        function tutupDetailLayar(e) { if(e.target === document.getElementById('layar-detail')) { tutupDetailLayarEkspres(); } }
+        function tutupDetailLayarEkspres() { document.getElementById('layar-detail').classList.remove('active'); }
+        function tutupHalamanCheckout() { document.getElementById('halaman-checkout').classList.remove('open'); }
+
+        window.onload = function() {
+            muatBarangToko();
+            setTimeout(() => { document.getElementById('splash-screen').classList.add('hidden'); }, 1500);
+        };
+    </script>
+</body>
+</html>
